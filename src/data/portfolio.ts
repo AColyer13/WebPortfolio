@@ -253,7 +253,7 @@ export const projects: Project[] = [
       'Satellite mission simulator that plots positions and orbital paths on a 3D globe from TLE data, with a Gemini flight assistant for the current orbit and upcoming burns.',
     imageUrl: 'images/missionctrl-tr41-groundctrl-new.png',
     liveUrl: 'https://missionctrl.org',
-    demoNote: 'Globe: no account needed; WebGL required. Sign in for NOVA.',
+    demoNote: 'Sign-in only for NOVA.',
     featured: true,
   },
   {
@@ -275,7 +275,7 @@ export const projects: Project[] = [
     imageUrl: 'images/mechanicapiicon-new.png',
     liveUrl: 'https://valleyforgeautomotive.org',
     liveLabel: 'Visit site',
-    demoNote: 'Staff sign-in only; accounts are invite-only.',
+    demoNote: 'Staff sign-in only.',
     featured: true,
   },
   {

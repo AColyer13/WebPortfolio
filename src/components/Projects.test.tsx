@@ -83,10 +83,10 @@ describe('Projects', () => {
   it('sets clear expectations for featured demo access', () => {
     render(<Projects />)
     const mission = screen.getByRole('link', { name: 'MissionCtrl: Live demo (opens in a new tab)' })
-    expect(mission).toHaveAccessibleDescription('Globe: no account needed; WebGL required. Sign in for NOVA.')
+    expect(mission).toHaveAccessibleDescription('Sign-in only for NOVA.')
     const valley = screen.getByRole('link', { name: 'Valley Forge Automotive: Visit site (opens in a new tab)' })
     expect(valley).toHaveTextContent('Visit site')
-    expect(valley).toHaveAccessibleDescription('Staff sign-in only; accounts are invite-only.')
+    expect(valley).toHaveAccessibleDescription('Staff sign-in only.')
   })
 
   it('shows a source link only for projects with a public repo', () => {
