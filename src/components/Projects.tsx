@@ -70,7 +70,7 @@ function ProjectCard({
       <div className="card-body grow">
         {/* Every item carries a leading "·" inside a negative inline margin; the
             wrapper clips it, so a separator that starts a wrapped line is hidden. */}
-        <div className="overflow-hidden sm:min-h-[2.75em]">
+        <div className="flex min-h-[2.75em] flex-col justify-end overflow-hidden">
           <ul
             className="m-0 -ms-[1.5em] flex list-none flex-wrap p-0 text-copyright uppercase tracking-[0.04em] text-text-subtle"
             aria-label="Built with"
@@ -85,7 +85,7 @@ function ProjectCard({
             ))}
           </ul>
         </div>
-        <div className="flex items-start justify-between gap-(--space-2)">
+        <div className="flex items-center justify-between gap-(--space-2)">
           <h3 className="m-0">{project.title}</h3>
           <button
             type="button"
@@ -105,7 +105,7 @@ function ProjectCard({
         <p
           id={descriptionId}
           data-expanded={infoOpen}
-          className={`project-info text-fluid-1 text-text-muted ${infoOpen ? '' : 'line-clamp-4'}`}
+          className={`project-info min-h-[calc(4*1lh)] text-fluid-1 text-text-muted ${infoOpen ? '' : 'line-clamp-4'}`}
         >
           {project.description}
         </p>

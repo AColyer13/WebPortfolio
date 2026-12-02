@@ -27,7 +27,7 @@ export const cardClass = 'contain-[layout_style]'
 export const imgHeroClass = 'block h-auto w-full max-w-full'
 
 export const portfolioCardClass =
-  'card portfolio-item-inner flex w-full min-w-0 flex-col self-start contain-[layout_style]'
+  'card portfolio-item-inner flex w-full min-w-0 flex-col contain-[layout_style]'
 
 /** Contact submit — primary button with full-width */
 export const primaryBtnSubmitClass = `${primaryBtnClass} submit-btn w-full`

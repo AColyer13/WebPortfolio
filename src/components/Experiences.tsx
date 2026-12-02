@@ -8,7 +8,7 @@ export function Experiences() {
         {timeline.map((item) => (
           <li
             key={`${item.end}-${item.title}`}
-            className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-(--space-4) gap-y-(--space-1) @max-[40rem]:grid-cols-[4.5rem_minmax(0,1fr)] @max-[40rem]:gap-x-(--space-3)"
+            className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-(--space-4) gap-y-(--space-1) @max-[40rem]:gap-x-(--space-3)"
           >
             <p className="metric m-0 text-copyright font-medium text-text-subtle">
               {item.start ? (
@@ -39,7 +39,7 @@ export function Experiences() {
         {education.map((item) => (
           <li
             key={item.title}
-            className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-(--space-4) @max-[40rem]:grid-cols-[4.5rem_minmax(0,1fr)] @max-[40rem]:gap-x-(--space-3)"
+            className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-(--space-4) @max-[40rem]:gap-x-(--space-3)"
           >
             <p className="metric m-0 text-copyright font-medium text-text-subtle">
               {item.date}

@@ -340,6 +340,20 @@
     }
   }
 
+  /* Everything is sized in rem, so on very large viewports (1440p, 4K at 100%)
+     scaling the root keeps the column from reading as a small strip. */
+  @media (min-width: 2400px) {
+    html {
+      font-size: 125%;
+    }
+  }
+
+  @media (min-width: 3200px) {
+    html {
+      font-size: 150%;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
