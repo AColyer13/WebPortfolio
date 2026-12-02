@@ -361,12 +361,12 @@ export const projects: Project[] = [
   },
   {
     id: 10,
-    title: 'Immaculate Draft',
+    title: 'HOF Draft',
     tech: 'HTML, CSS, JavaScript',
     description:
       'Baseball trivia game: draft a 10-man lineup from MLB and Negro Leagues history. Answer the trivia question to pick from Hall of Famers; miss it and you choose from non-HOF starters.',
     imageUrl: 'images/immaculate-grid-copy-new.png',
-    liveUrl: 'https://acolyer13.github.io/Immaculate-Grid-Copy/',
+    liveUrl: 'https://acolyer13.github.io/hof-draft/',
   },
   {
     id: 19,
