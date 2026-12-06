@@ -354,9 +354,9 @@ export const projects: Project[] = [
   {
     id: 9,
     title: 'The Office',
-    tech: 'Node.js, Express, Three.js',
+    tech: 'Node.js, Express, Looper',
     description:
-      'Walk a 3D Dunder Mifflin Scranton in first person and chat with the characters. Each one is played by an AI model, local through Ollama or any OpenAI-compatible API, prompted to stay in character.',
+      'Desk for the Dunder Mifflin Scranton branch: you are Michael, and a request draws the person whose job it is down the page, with Oscar on the books, Pam on the flyer, and Jim on the client note. Live lines go through Looper, on Ollama, Grok, Claude, MiniMax, or an OpenAI-compatible API.',
     imageUrl: 'images/the-office.png',
   },
   {
