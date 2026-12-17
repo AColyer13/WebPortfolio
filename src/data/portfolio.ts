@@ -438,6 +438,15 @@ export const projects: Project[] = [
       'Offline document intake for small tax-prep offices: drop in a client’s W-2s and 1099s and get a workbook plus a list of missing documents. Any non-local network connection is blocked at startup, and a hash-chained audit log records every step without storing field values.',
     imageUrl: 'images/closedbook.png',
   },
+  {
+    id: 27,
+    title: 'Daily Wisdom',
+    tech: 'HTML, CSS, JavaScript',
+    description:
+      'A quote and an idea for every day of the year, from the Bhagavad Gita to the classical world, with the original text and a transliteration beside the translation. Each quote carries a label for how sure the attribution is, and you can step through days, copy a quote or flag one for review.',
+    imageUrl: 'images/daily-wisdom.png',
+    liveUrl: 'https://acolyer13.github.io/daily-wisdom/',
+  },
 ]
 
 export const featuredProjects = projects.filter((project) => project.featured)
