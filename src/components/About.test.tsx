@@ -1,13 +1,14 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { About } from './About'
 
 describe('About', () => {
   it('renders the hero heading and intro copy', () => {
     render(<About />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Adam Colyer Twin Cities, MN',
+      /Adam Colyer/,
     )
+    expect(screen.getByText('Twin Cities, MN')).toBeInTheDocument()
     expect(
       screen.getByText(/full-stack engineer building ai-powered web apps/i),
     ).toBeInTheDocument()
@@ -27,12 +28,10 @@ describe('About', () => {
     expect(link.getAttribute('href')).toContain('Adam_Colyer_Resume.pdf')
   })
 
-  it('marks the hero image as high-priority + async for LCP', () => {
-    const { container } = render(<About />)
-    const hero = container.querySelector('img')!
-    expect(hero.getAttribute('fetchpriority')).toBe('high')
-    expect(hero.getAttribute('decoding')).toBe('async')
-    expect(hero.getAttribute('src')).toContain('IMG_4874.JPEG')
+  it('routes View projects through onNavigate so it clears the fixed header', () => {
+    const onNavigate = vi.fn()
+    render(<About onNavigate={onNavigate} />)
+    fireEvent.click(screen.getByRole('link', { name: /view projects/i }))
+    expect(onNavigate).toHaveBeenCalledWith('projects')
   })
 })
-

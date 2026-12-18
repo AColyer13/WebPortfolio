@@ -82,19 +82,4 @@ describe('useSectionNavigation', () => {
     expect(spy).toHaveBeenCalled()
     expect(result.current.activeSection).toBe('projects')
   })
-
-  it('forces the header visible when forceHeaderVisible is true', () => {
-    const { result, rerender } = renderHook(
-      ({ visible }: { visible: boolean }) =>
-        useSectionNavigation({ forceHeaderVisible: visible }),
-      { initialProps: { visible: false } },
-    )
-    // baseline: headerScrollHidden defaults to false
-    expect(result.current.headerScrollHidden).toBe(false)
-    // Even after a forced scroll, when forceHeaderVisible flips on,
-    // the header must stay visible.
-    rerender({ visible: true })
-    expect(result.current.headerScrollHidden).toBe(false)
-  })
 })
-

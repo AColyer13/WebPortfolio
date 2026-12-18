@@ -2,6 +2,8 @@ import type { ComponentType, SVGProps } from 'react'
 import {
   Accessibility,
   Bot,
+  Check,
+  Copy,
   Cpu,
   DatabaseZap,
   Disc3,
@@ -19,6 +21,7 @@ import {
   type LucideProps,
   Mail,
   MapPin,
+  Monitor,
   Moon,
   MousePointer2,
   Orbit,
@@ -28,7 +31,6 @@ import {
   ShieldUser,
   SlidersHorizontal,
   Sun,
-  SunMoon,
   Table,
   WandSparkles,
 } from 'lucide-react'
@@ -36,7 +38,9 @@ import {
 /** Keys mirror the legacy `fab fa-*` / `fas fa-*` names so the data file is unchanged. */
 export type IconKey =
   // UI / decorative — lucide covers these cleanly.
+  | 'check'
   | 'compact-disc'
+  | 'copy'
   | 'database-zap'
   | 'envelope'
   | 'external-link-alt'
@@ -65,9 +69,9 @@ export type IconKey =
   | 'code-branch'
   | 'git-alt'
   // Theme toggle (mobile + desktop).
+  | 'monitor'
   | 'moon'
   | 'sun'
-  | 'sun-moon'
   // Brand logos — custom paths below.
   | 'aws'
   | 'github'
@@ -83,7 +87,9 @@ type Lucide = ComponentType<LucideProps>
 
 /** Lucide covers these directly; `Container` stands in for the Docker whale. */
 const LUCIDE: Partial<Record<IconKey, Lucide>> = {
+  check: Check,
   'compact-disc': Disc3,
+  copy: Copy,
   'database-zap': DatabaseZap,
   'envelope': Mail,
   'external-link-alt': ExternalLink,
@@ -110,9 +116,9 @@ const LUCIDE: Partial<Record<IconKey, Lucide>> = {
   'wand-magic-sparkles': WandSparkles,
   'code-branch': GitBranch,
   'git-alt': GitMerge,
+  'monitor': Monitor,
   'moon': Moon,
   'sun': Sun,
-  'sun-moon': SunMoon,
 }
 
 /** Custom paths for brand logos (lucide omits brand glyphs). 24x24 viewBox. */

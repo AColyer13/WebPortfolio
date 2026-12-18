@@ -3,22 +3,6 @@ export interface SkillBlock {
   skills: string[]
 }
 
-export interface TimelineItem {
-  /** Omit to show only `end` (e.g. "Present"). */
-  start?: string
-  end: string
-  title: string
-  company: string
-  description: string
-}
-
-export interface EducationItem {
-  /** Year or month the credential was earned, or a status such as "In progress". */
-  date: string
-  title: string
-  institution: string
-}
-
 export interface Project {
   id: number
   title: string
@@ -169,78 +153,6 @@ export const skillBlocks: SkillBlock[] = [
       'Pino Logging',
       'Web Vitals',
     ],
-  },
-]
-
-export const timeline: TimelineItem[] = [
-  {
-    end: 'Present',
-    title: 'AI Generalist Expert',
-    company: 'Mercor – Remote',
-    description: 'Helps a top AI lab improve its models.',
-  },
-  {
-    start: 'Nov 2025',
-    end: 'Jun 2026',
-    title: 'AI Search Quality Evaluator',
-    company: 'Activus Connect (Tech Mahindra) – Remote',
-    description:
-      'Scored LLM search answers against Google quality rubrics. Flagged hallucinations, unsupported claims, and weak sourcing. Wrote structured error notes and pointed models to better sources when answers were wrong.',
-  },
-  {
-    start: 'Sep 2022',
-    end: 'Aug 2024',
-    title: 'Account Executive',
-    company: 'Citizen Observer – St. Paul, MN',
-    description:
-      'Sold the tip411 public-safety platform to cities, counties, and law enforcement agencies. Ran 100+ live product demos, then followed up with police chiefs, mayors, and city councils, including trips to San Diego and Dallas.',
-  },
-  {
-    start: 'Jul 2021',
-    end: 'Jul 2022',
-    title: 'Sales Development Representative',
-    company: 'Digital River – Minnetonka, MN',
-    description:
-      'Built and qualified an e-commerce pipeline that helped source and close a $500K+ Rec Room contract.',
-  },
-  {
-    start: 'Oct 2020',
-    end: 'Jul 2021',
-    title: 'Account Executive',
-    company: 'INRY – Eden Prairie, MN',
-    description:
-      'Ran a $500K+ ServiceNow pipeline with VP and director-level IT and HR buyers. Submitted RFPs and walked buyers through the responses.',
-  },
-  {
-    start: 'May 2019',
-    end: 'Jun 2020',
-    title: 'Business Development Representative',
-    company: 'Epicor Software – St. Louis Park, MN',
-    description:
-      'Built an ERP pipeline with $1.1M accepted by account executives as qualified. Received an Excellence Award from the CEO.',
-  },
-]
-
-export const education: EducationItem[] = [
-  {
-    date: 'In progress',
-    title: 'Microsoft Azure certification',
-    institution: 'Microsoft',
-  },
-  {
-    date: 'Feb 2026',
-    title: 'Full Stack Certificate',
-    institution: 'Coding Temple',
-  },
-  {
-    date: '2021',
-    title: 'Business Analytics',
-    institution: 'Harvard Business School Online',
-  },
-  {
-    date: '2019',
-    title: 'B.A. Marketing',
-    institution: 'University of St. Thomas',
   },
 ]
 
@@ -437,6 +349,15 @@ export const projects: Project[] = [
     description:
       'Offline document intake for small tax-prep offices: drop in a client’s W-2s and 1099s and get a workbook plus a list of missing documents. Any non-local network connection is blocked at startup, and a hash-chained audit log records every step without storing field values.',
     imageUrl: 'images/closedbook.png',
+  },
+  {
+    id: 27,
+    title: 'Daily Wisdom',
+    tech: 'HTML, CSS, JavaScript',
+    description:
+      'A quote and an idea for every day of the year, from the Bhagavad Gita to the classical world, with the original text and a transliteration beside the translation. Each quote carries a label for how sure the attribution is, and you can step through days, copy a quote or flag one for review.',
+    imageUrl: 'images/daily-wisdom.png',
+    liveUrl: 'https://acolyer13.github.io/daily-wisdom/',
   },
 ]
 

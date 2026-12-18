@@ -160,6 +160,15 @@ function ProjectCard({
   )
 }
 
+const GRID_CLASS = 'grid grid-cols-1 gap-(--space-6) sm:grid-cols-2 lg:grid-cols-3'
+
+/** Full list: at two columns an odd last card would leave a hole, so center it. */
+const FULL_GRID_CLASS = `${GRID_CLASS} sm:max-lg:[&>article:last-child:nth-child(odd)]:col-span-2 sm:max-lg:[&>article:last-child:nth-child(odd)]:w-[calc(50%-(var(--space-6)/2))] sm:max-lg:[&>article:last-child:nth-child(odd)]:justify-self-center`
+
+/** Featured row: show only as many cards as fit on one row. Three across, or
+ * three stacked on phones; at two columns the third would sit alone, so hide it. */
+const FEATURED_GRID_CLASS = `${GRID_CLASS} sm:max-lg:[&>article:nth-child(n+3)]:hidden`
+
 export function Projects() {
   const [showAll, setShowAll] = useState(readShowAllFromUrl)
   const [demoOpen, setDemoOpen] = useState(false)
@@ -183,7 +192,6 @@ export function Projects() {
 
   return (
     <Section id="projects" title="Projects" variant="project">
-      {/* At two columns an odd last card would leave a hole, so center it. */}
       {visibleProjects.length === 0 ? (
         <div className="state-empty" role="status">
           <p className="m-0">No projects in this view.</p>
@@ -192,7 +200,7 @@ export function Projects() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-(--space-6) sm:grid-cols-2 lg:grid-cols-3 sm:max-lg:[&>article:last-child:nth-child(odd)]:col-span-2 sm:max-lg:[&>article:last-child:nth-child(odd)]:w-[calc(50%-(var(--space-6)/2))] sm:max-lg:[&>article:last-child:nth-child(odd)]:justify-self-center">
+        <div className={showAll ? FULL_GRID_CLASS : FEATURED_GRID_CLASS}>
           {visibleProjects.map((project, index) => (
             <ProjectCard
               key={project.id}
@@ -213,7 +221,15 @@ export function Projects() {
             onClick={toggleShowAll}
             aria-expanded={showAll}
           >
-            {showAll ? 'Show fewer projects' : `View all projects (${hiddenCount} more)`}
+            {showAll ? (
+              'Show fewer projects'
+            ) : (
+              // One span: the button's flex gap would otherwise space out each piece.
+              <span>
+                View all projects (<span className="sm:max-lg:hidden">{hiddenCount}</span>
+                <span className="hidden sm:max-lg:inline">{hiddenCount + 1}</span> more)
+              </span>
+            )}
           </button>
         </div>
       ) : null}
