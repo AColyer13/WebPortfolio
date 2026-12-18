@@ -45,7 +45,7 @@ async function waitFor(check, message, timeout = 15000) {
 
 async function ready() {
   await driver.wait(async () => (await driver.findElements(By.css('#projects article'))).length > 0 &&
-    (await driver.findElements(By.css('#contact form'))).length > 0, 15000)
+    (await driver.findElements(By.css('#contact .split-btn a[href^="mailto:"]'))).length > 0, 15000)
   await driver.executeAsyncScript('document.fonts.ready.then(() => arguments[0]())')
 }
 
@@ -124,22 +124,19 @@ async function projects(name) {
   assert.equal(await (await driver.findElement(By.css(toggleSelector))).getAttribute('aria-expanded'), 'true')
 }
 
-async function mobileMenu(name) {
-  const toggle = await tabTo('button[popovertarget="site-nav-menu"]')
+// The bar has no menu: Contact must be keyboard-reachable, keep a 44px tap
+// area around its compact visual size, and take the visitor to #contact.
+async function navContact(name) {
+  const contact = await tabTo('.nav-contact')
+  const hit = await driver.executeScript(`
+    const a = arguments[0], r = a.getBoundingClientRect(), x = r.left + r.width / 2;
+    const at = (y) => document.elementFromPoint(x, y)?.closest('.nav-contact') === a;
+    return { height: r.height, above: at(r.top + r.height / 2 - 21), below: at(r.top + r.height / 2 + 21) }`, contact)
+  assert.ok(hit.above && hit.below, `${name}: Contact tap area is under 44px`)
   await press(Key.ENTER)
-  await driver.wait(() => driver.executeScript("return document.querySelector('#site-nav-menu').matches(':popover-open')"), 5000)
-  await layout(`${name}-menu`)
-  await audit(`${name}-menu`)
-  await tabTo('#site-nav-menu a')
-  await press(Key.ESCAPE)
-  await driver.wait(() => driver.executeScript("return !document.querySelector('#site-nav-menu').matches(':popover-open')"), 5000)
-  assert.ok(await driver.executeScript('return document.activeElement === arguments[0]', toggle), 'Escape must restore menu trigger focus')
-  await press(Key.SPACE)
-  await tabTo('#site-nav-menu a[href$="#projects"]')
-  await press(Key.ENTER)
-  await driver.wait(() => driver.executeScript("return !document.querySelector('#site-nav-menu').matches(':popover-open')"), 5000)
-  assert.equal(new URL(await driver.getCurrentUrl()).hash, '#projects')
-  await driver.wait(() => driver.executeScript("return !document.documentElement.classList.contains('menu-scroll-lock')"), 5000)
+  await driver.wait(() => driver.executeScript(`
+    const s = document.getElementById('contact'); return s && s.getBoundingClientRect().top < innerHeight / 2`), 5000,
+  `${name}: Contact link did not reach #contact`)
 }
 
 try {
@@ -179,11 +176,11 @@ try {
       await driver.wait(() => driver.executeScript("return document.activeElement.id === 'main-content'"), 5000)
       await press(Key.TAB)
       assert.ok(await driver.executeScript("return document.querySelector('main').contains(document.activeElement)"), 'Skip link must bypass navigation')
-      if (width < 768) await mobileMenu(name)
       await projects(name)
+      await navContact(name)
     }
   }
-  assert.equal(results.length, 16, 'Accessibility scenario matrix did not finish')
+  assert.equal(results.length, 12, 'Accessibility scenario matrix did not finish')
   assert.equal(results.reduce((total, r) => total + r.violations, 0), 0, 'Accessibility violations found; inspect a11y-results/*.json')
 } catch (error) {
   console.error(error)
