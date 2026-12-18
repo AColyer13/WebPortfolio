@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import {
   applyTheme,
   oppositeTheme,
@@ -18,19 +18,12 @@ import { Icon, type IconKey } from './Icons'
 interface NavbarProps {
   activeSection: string
   onNavigate: (section: string) => void
-  headerScrollHidden?: boolean
-  onMenuOpenChange?: (open: boolean) => void
 }
 
 const base = import.meta.env.BASE_URL
-const POPOVER_ID = 'site-nav-menu'
 
 /** 44×44 pt minimum — fine and coarse pointers. */
 const iconBtnClass = 'btn btn-icon'
-
-const navLinkClass = 'nav-link'
-
-const navLinkMobileClass = 'nav-link nav-link--menu'
 
 function useOsDark(): boolean {
   const [osDark, setOsDark] = useState(
@@ -53,7 +46,7 @@ const THEME_ICON_CLASS =
   'h-[1.125rem] w-[1.125rem] shrink-0 text-[1.125rem]'
 
 function themeToggleIcon(mode: ThemeMode, effectiveTheme: ResolvedTheme): IconKey {
-  if (mode === 'system') return 'sun-moon'
+  if (mode === 'system') return 'monitor'
   return effectiveTheme === 'light' ? 'sun' : 'moon'
 }
 
@@ -72,56 +65,22 @@ function themeToggleLabel(
   return `Theme: ${currentLabel}. Switch to system.`
 }
 
+/** Section links shown inline on wide headers. Contact gets its own button. */
 const navItems = [
   { id: 'about', label: 'About' },
   { id: 'projects', label: 'Projects' },
-  { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },
-  { id: 'contact', label: 'Contact' },
 ] as const
 
-/** Shared list used by both the desktop static nav and the mobile popover. */
-function NavLinks({
-  activeSection,
-  onNavigate,
-  onAfterNavigate,
-  linkClass,
-}: {
-  activeSection: string
-  onNavigate: (section: string) => void
-  onAfterNavigate?: () => void
-  linkClass: string
-}) {
-  return (
-    <ul className="m-0 flex list-none flex-col items-stretch gap-1 p-0 @[48rem]/site-header:flex-row @[48rem]/site-header:flex-wrap @[48rem]/site-header:items-center @[48rem]/site-header:justify-center @[48rem]/site-header:gap-0">
-      {navItems.map((item) => (
-        <li key={item.id}>
-          <a
-            href={`${base}#${item.id}`}
-            className={`${linkClass} ${
-              activeSection === item.id ? 'active' : ''
-            }`}
-            {...intentHandlers(() => prefetchSection(item.id))}
-            onClick={(e) => {
-              e.preventDefault()
-              onNavigate(item.id)
-              onAfterNavigate?.()
-            }}
-          >
-            {item.label}
-          </a>
-        </li>
-      ))}
-    </ul>
-  )
-}
+/** Work history lives on LinkedIn rather than in a section here. */
+const EXPERIENCE_URL = 'https://www.linkedin.com/in/colyeradam/'
 
-export function Navbar({
-  activeSection,
-  onNavigate,
-  headerScrollHidden = false,
-  onMenuOpenChange,
-}: NavbarProps) {
+/**
+ * Always-visible, thin top bar: name on the left; section links, theme toggle
+ * and a Contact button on the right. Narrow screens drop the section links
+ * (no hamburger) and keep only the name, theme toggle and Contact.
+ */
+export function Navbar({ activeSection, onNavigate }: NavbarProps) {
   const [themeMode, setThemeMode] = useState(readThemeMode)
   const osDark = useOsDark()
   const effectiveTheme = resolveTheme(themeMode, osDark)
@@ -136,20 +95,6 @@ export function Navbar({
     writeThemeMode(themeMode)
   }, [themeMode])
 
-  // Sync the popover open state up to App.tsx so body scroll-lock + header
-  // auto-hide can react. The Popover API fires a `toggle` event on the popover
-  // element whenever it's shown or hidden (including outside-click and Escape).
-  useEffect(() => {
-    const popover = document.getElementById(POPOVER_ID)
-    if (!popover) return
-    const onToggle = (event: Event) => {
-      const newState = (event as ToggleEvent).newState
-      onMenuOpenChange?.(newState === 'open')
-    }
-    popover.addEventListener('toggle', onToggle)
-    return () => popover.removeEventListener('toggle', onToggle)
-  }, [onMenuOpenChange])
-
   const themeToggleLabelText = themeToggleLabel(themeMode, effectiveTheme, osDark)
   const themeIcon = themeToggleIcon(themeMode, effectiveTheme)
 
@@ -157,78 +102,60 @@ export function Navbar({
     setThemeMode((mode) => toggleThemeMode(mode))
   }
 
-  // Programmatic close on link click (popover=auto would only close on
-  // outside-click/Escape; clicking a link inside the popover still navigates
-  // without closing by default).
-  const closeMobileMenu = () => {
-    const popover = document.getElementById(POPOVER_ID)
-    if (popover && popover.matches(':popover-open')) {
-      popover.hidePopover()
-    }
-  }
+  const sectionLinkProps = (id: string) => ({
+    href: `${base}#${id}`,
+    ...intentHandlers(() => prefetchSection(id)),
+    onClick: (e: MouseEvent<HTMLAnchorElement>) => {
+      e.preventDefault()
+      onNavigate(id)
+    },
+  })
 
   return (
-    <header
-      className={`site-header @container/site-header fixed inset-x-0 top-0 z-(--z-modal) w-full${
-        headerScrollHidden ? ' site-header--scroll-hidden' : ''
-      }`}
-    >
-      <nav
-        className="site-nav glass-bar"
-        aria-label="Primary"
-      >
-        <div
-          className={`${containerClass} grid grid-cols-1 items-center gap-2 @[48rem]/site-header:grid-cols-[1fr_auto_1fr] @[48rem]/site-header:gap-0`}
-        >
-          {/* Mobile toolbar */}
-          <div className="flex items-center justify-end gap-1 @[48rem]/site-header:hidden">
-            <button
-              type="button"
-              className={iconBtnClass}
-              onClick={cycleTheme}
-              aria-label={themeToggleLabelText}
-              data-tooltip={themeToggleLabelText}
-            >
-              <Icon name={themeIcon} className={THEME_ICON_CLASS} />
-            </button>
-            <button
-              type="button"
-              className={iconBtnClass}
-              // Popover API: popovertarget toggles the popover open/closed.
-              // No manual state needed — the `toggle` event fires automatically.
-              popoverTarget={POPOVER_ID}
-              aria-label="Toggle navigation"
-              data-tooltip="Toggle navigation"
-            >
-              <span className="nav-toggle-icon" aria-hidden />
-            </button>
-          </div>
-
-          {/* Desktop nav — centered in middle column, always visible on desktop */}
-          <div className="hidden py-0 @[48rem]/site-header:col-start-2 @[48rem]/site-header:row-start-1 @[48rem]/site-header:block">
-            <NavLinks
-              activeSection={activeSection}
-              onNavigate={onNavigate}
-              linkClass={navLinkClass}
-            />
-          </div>
-
-          {/* Mobile nav — popover anchored to the hamburger; opens via popovertarget */}
-          <div
-            id={POPOVER_ID}
-            popover="auto"
-            className="site-nav-popover fixed z-(--z-overlay) @supports([transition-behavior:allow-discrete]):opacity-0"
+    <header className="site-header @container/site-header fixed inset-x-0 top-0 z-(--z-modal) w-full">
+      <nav className="site-nav" aria-label="Primary">
+        <div className={`${containerClass} flex items-center justify-between gap-(--space-3)`}>
+          <a
+            {...sectionLinkProps('about')}
+            href={base}
+            className="site-brand"
+            aria-label="Adam Colyer, back to top"
           >
-            <NavLinks
-              activeSection={activeSection}
-              onNavigate={onNavigate}
-              onAfterNavigate={closeMobileMenu}
-              linkClass={navLinkMobileClass}
-            />
-          </div>
+            <span aria-hidden="true">
+              <span className="site-brand__bracket">&lt;</span>AC
+              <span className="site-brand__bracket"> /&gt;</span>
+            </span>
+          </a>
 
-          {/* Desktop toolbar — right column balances mobile toolbar for true center nav */}
-          <div className="hidden items-center justify-end gap-1 @[48rem]/site-header:col-start-3 @[48rem]/site-header:row-start-1 @[48rem]/site-header:flex">
+          <div className="flex items-center gap-(--space-1)">
+            <ul className="m-0 hidden list-none items-center p-0 @[48rem]/site-header:flex">
+              {navItems.map((item) => (
+                <li key={item.id}>
+                  <a
+                    {...sectionLinkProps(item.id)}
+                    className={`nav-link${activeSection === item.id ? ' active' : ''}`}
+                    aria-current={activeSection === item.id ? 'location' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a
+                  href={EXPERIENCE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="nav-link gap-1"
+                  aria-label="Experience on LinkedIn (opens in a new tab)"
+                >
+                  Experience
+                  <span aria-hidden="true" className="text-[0.8em]">
+                    &#8599;
+                  </span>
+                </a>
+              </li>
+            </ul>
+
             <button
               type="button"
               className={iconBtnClass}
@@ -239,6 +166,14 @@ export function Navbar({
             >
               <Icon name={themeIcon} className={THEME_ICON_CLASS} />
             </button>
+
+            <a
+              {...sectionLinkProps('contact')}
+              className="btn btn-primary nav-contact"
+              aria-current={activeSection === 'contact' ? 'location' : undefined}
+            >
+              Contact
+            </a>
           </div>
         </div>
       </nav>

@@ -12,7 +12,7 @@ it('contains a rejected Projects chunk and keeps Contact usable', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('This section couldn’t load')
   expect(screen.getByRole('main')).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
-  expect(await screen.findByRole('button', { name: 'Send Message' })).toBeEnabled()
+  expect(await screen.findByRole('button', { name: /copy email address/i })).toBeEnabled()
   expect(document.querySelector('#projects')).toHaveAttribute('aria-labelledby', 'projects-error-heading')
   expect(screen.getByRole('button', { name: 'Reload page' })).toBeEnabled()
 })

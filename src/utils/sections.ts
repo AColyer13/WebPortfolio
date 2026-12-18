@@ -18,7 +18,6 @@
 export const SECTION_IDS = [
   'about',
   'projects',
-  'experience',
   'skills',
   'contact',
 ] as const
@@ -49,6 +48,42 @@ export function scrollToSection(sectionId: string, header: HTMLElement): void {
   const top =
     el.getBoundingClientRect().top + window.scrollY - headerScrollInset(header)
   window.scrollTo({ top: Math.max(0, top), behavior: 'auto' })
+}
+
+const USER_INPUT_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+
+let heldSection: string | null = null
+
+/** The section a `#hash` load is holding in view, if any. While set, scroll-spy
+ * must not rewrite the URL from half-loaded layout. */
+export function getHeldSection(): SectionId | null {
+  return heldSection && isSectionId(heldSection) ? heldSection : null
+}
+
+/**
+ * A page opened at `#section` scrolls before the lazy sections above it have
+ * loaded, so it lands short once they push the target down. Re-scroll to the
+ * target whenever the page changes size, until the visitor takes over or
+ * `timeoutMs` passes. Returns a cleanup function.
+ */
+export function holdSectionWhileLayoutSettles(
+  sectionId: string,
+  header: HTMLElement,
+  timeoutMs = 3000,
+): () => void {
+  if (typeof ResizeObserver === 'undefined') return () => {}
+  heldSection = sectionId
+  const observer = new ResizeObserver(() => scrollToSection(sectionId, header))
+  observer.observe(document.body)
+  const stop = () => {
+    if (heldSection === sectionId) heldSection = null
+    observer.disconnect()
+    window.clearTimeout(timer)
+    for (const type of USER_INPUT_EVENTS) window.removeEventListener(type, stop)
+  }
+  const timer = window.setTimeout(stop, timeoutMs)
+  for (const type of USER_INPUT_EVENTS) window.addEventListener(type, stop, { passive: true })
+  return stop
 }
 
 /**

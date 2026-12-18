@@ -1,6 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense } from 'react'
 import { About } from './components/About'
-import { Experiences } from './components/Experiences'
 import { Footer } from './components/Footer'
 import { Navbar } from './components/Navbar'
 import { Skills } from './components/Skills'
@@ -34,37 +33,24 @@ function SectionPlaceholder({ id }: { id: string }) {
 }
 
 function App() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const { activeSection, headerScrollHidden, navigateToSection } =
-    useSectionNavigation({ forceHeaderVisible: mobileMenuOpen })
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('menu-scroll-lock', mobileMenuOpen)
-    return () => document.documentElement.classList.remove('menu-scroll-lock')
-  }, [mobileMenuOpen])
+  const { activeSection, navigateToSection } = useSectionNavigation()
 
   return (
-    <div className={`app-shell${headerScrollHidden ? ' app--header-hidden' : ''}`}>
+    <div className="app-shell">
       <a
         href="#main-content"
         className="skip-link sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-(--z-toast) focus:rounded-md focus:bg-btn-bg focus:px-3 focus:py-2 focus:text-btn-fg focus:outline-2 focus:outline-offset-2 focus:outline-primary-600"
       >
         Skip to main content
       </a>
-      <Navbar
-        activeSection={activeSection}
-        onNavigate={navigateToSection}
-        headerScrollHidden={headerScrollHidden}
-        onMenuOpenChange={setMobileMenuOpen}
-      />
+      <Navbar activeSection={activeSection} onNavigate={navigateToSection} />
       <main id="main-content" tabIndex={-1}>
-        <About />
+        <About onNavigate={navigateToSection} />
         <SectionErrorBoundary id="projects" title="Projects">
           <Suspense fallback={<SectionPlaceholder id="projects" />}>
             <Projects />
           </Suspense>
         </SectionErrorBoundary>
-        <Experiences />
         <Skills />
         <SectionErrorBoundary id="contact" title="Get in Touch">
           <Suspense fallback={<SectionPlaceholder id="contact" />}>

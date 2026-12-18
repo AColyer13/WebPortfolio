@@ -2,7 +2,9 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import {
   SECTION_IDS,
   getActiveSectionId,
+  getHeldSection,
   headerScrollInset,
+  holdSectionWhileLayoutSettles,
   isSectionId,
   scrollToSection,
   syncLocationHashWithActiveSection,
@@ -27,7 +29,6 @@ interface LayoutOverrides {
   headerBottom?: number
   about: Rect
   skills: Rect
-  experience: Rect
   projects: Rect
   contact: Rect
   scrollHeight: number
@@ -47,7 +48,6 @@ function setLayout(o: LayoutOverrides) {
   const map: Record<string, Rect> = {
     about: o.about,
     skills: o.skills,
-    experience: o.experience,
     projects: o.projects,
     contact: o.contact,
   }
@@ -72,7 +72,6 @@ beforeEach(() => {
     <div class="site-header" style="height:64px"></div>
     <section id="about"></section>
     <section id="skills"></section>
-    <section id="experience"></section>
     <section id="projects"></section>
     <section id="contact"></section>
   `
@@ -88,7 +87,6 @@ describe('SECTION_IDS + isSectionId', () => {
     expect(SECTION_IDS).toEqual([
       'about',
       'projects',
-      'experience',
       'skills',
       'contact',
     ])
@@ -193,7 +191,6 @@ describe('getActiveSectionId', () => {
       headerHeight: 64,
       about: { top: 0, bottom: 800, left: 0, right: 1280 },
       skills: { top: 600, bottom: 1400, left: 0, right: 1280 },
-      experience: { top: 1500, bottom: 2500, left: 0, right: 1280 },
       projects: { top: 2500, bottom: 3500, left: 0, right: 1280 },
       contact: { top: 3500, bottom: 4500, left: 0, right: 1280 },
       scrollHeight: 4600,
@@ -209,8 +206,7 @@ describe('getActiveSectionId', () => {
       headerHeight: 64,
       about: { top: -1500, bottom: -1000, left: 0, right: 1280 },
       skills: { top: -500, bottom: 200, left: 0, right: 1280 },
-      experience: { top: 100, bottom: 1100, left: 0, right: 1280 },
-      projects: { top: 1500, bottom: 2500, left: 0, right: 1280 },
+      projects: { top: 100, bottom: 1100, left: 0, right: 1280 },
       contact: { top: 2700, bottom: 3700, left: 0, right: 1280 },
       scrollHeight: 3900,
       scrollY: 500,
@@ -218,10 +214,10 @@ describe('getActiveSectionId', () => {
       innerHeight: 800,
     })
     // viewport y0=500, y1=1300 in document coords; header covers 0..64
-    // skills: visible y=64..200 = 136; experience: 100..800 (viewport clip)
-    // = 700. Experience wins.
+    // skills: visible y=64..200 = 136; projects: 100..800 (viewport clip)
+    // = 700. Projects wins.
     expect(getActiveSectionId(document.querySelector('.site-header')!)).toBe(
-      'experience',
+      'projects',
     )
   })
 
@@ -230,7 +226,6 @@ describe('getActiveSectionId', () => {
       headerHeight: 64,
       about: { top: -4000, bottom: -3500, left: 0, right: 1280 },
       skills: { top: -3000, bottom: -2500, left: 0, right: 1280 },
-      experience: { top: -2000, bottom: -1500, left: 0, right: 1280 },
       projects: { top: -1000, bottom: -500, left: 0, right: 1280 },
       contact: { top: 100, bottom: 1100, left: 0, right: 1280 },
       scrollHeight: 1900,
@@ -242,3 +237,57 @@ describe('getActiveSectionId', () => {
   })
 })
 
+
+describe('holdSectionWhileLayoutSettles', () => {
+  let resizeCallback: (() => void) | undefined
+  const disconnect = vi.fn()
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    disconnect.mockClear()
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          resizeCallback = cb
+        }
+        observe() {}
+        disconnect = disconnect
+      },
+    )
+    document.body.innerHTML = '<header class="site-header"></header><section id="contact"></section>'
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+    document.body.innerHTML = ''
+  })
+
+  it('re-scrolls to the target each time the page changes size', () => {
+    const header = document.querySelector<HTMLElement>('.site-header')!
+    holdSectionWhileLayoutSettles('contact', header)
+    resizeCallback?.()
+    resizeCallback?.()
+    expect(window.scrollTo).toHaveBeenCalledTimes(2)
+    // Scroll-spy reads this to leave the URL alone while the page settles.
+    expect(getHeldSection()).toBe('contact')
+  })
+
+  it('lets go as soon as the visitor scrolls', () => {
+    const header = document.querySelector<HTMLElement>('.site-header')!
+    holdSectionWhileLayoutSettles('contact', header)
+    window.dispatchEvent(new Event('wheel'))
+    expect(disconnect).toHaveBeenCalled()
+    expect(getHeldSection()).toBeNull()
+  })
+
+  it('lets go after the timeout', () => {
+    const header = document.querySelector<HTMLElement>('.site-header')!
+    holdSectionWhileLayoutSettles('contact', header, 1000)
+    vi.advanceTimersByTime(1000)
+    expect(disconnect).toHaveBeenCalled()
+  })
+})

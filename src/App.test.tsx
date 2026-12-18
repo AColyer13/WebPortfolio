@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import App from './App'
 import { SECTION_IDS } from './utils/sections'
 
@@ -18,26 +18,5 @@ describe('App', () => {
       const ids = [...main.querySelectorAll('section')].map((el) => el.id)
       expect(ids).toEqual([...SECTION_IDS])
     })
-  })
-
-  it('locks document scroll when the mobile menu opens', async () => {
-    render(<App />)
-    const popover = document.getElementById('site-nav-menu')!
-    await act(async () => {
-      popover.dispatchEvent(
-        Object.assign(new Event('toggle'), { newState: 'open' }),
-      )
-    })
-    expect(document.documentElement.classList.contains('menu-scroll-lock')).toBe(
-      true,
-    )
-    await act(async () => {
-      popover.dispatchEvent(
-        Object.assign(new Event('toggle'), { newState: 'closed' }),
-      )
-    })
-    expect(document.documentElement.classList.contains('menu-scroll-lock')).toBe(
-      false,
-    )
   })
 })
