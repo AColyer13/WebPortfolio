@@ -52,7 +52,7 @@ export function Section({
 
   return (
     <section
-      className={`${variantClass[variant]} ${sectionBlockClass}${className ? ` ${className}` : ''}`}
+      className={`section-fade border-t border-border-default ${variantClass[variant]} ${sectionBlockClass}${className ? ` ${className}` : ''}`}
       id={id}
     >
       <div className={`${containerClass} ${sectionContainerClass}`}>

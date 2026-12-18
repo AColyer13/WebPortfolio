@@ -1028,6 +1028,46 @@
 }
 
 /* Small mono line above a section title, in the accent color. */
+/* Subtle edge glow per section (alternating sides), after Rohan's portfolio.
+   Painted behind content via isolation + z-index -1; never intercepts input. */
+.section-fade {
+  --section-glow: color-mix(in srgb, var(--signal-orange) 4%, transparent);
+  position: relative;
+  isolation: isolate;
+}
+.section-fade::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 33.333%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to right, var(--section-glow), transparent);
+}
+#skills.section-fade::before {
+  left: auto;
+  right: 0;
+  background: linear-gradient(to left, var(--section-glow), transparent);
+}
+/* Contact: a soft half-ellipse rising from the bottom center, fading out on
+   every side (a flat box showed hard vertical edges). */
+#contact.section-fade::before {
+  inset: auto 0 0 0;
+  width: auto;
+  height: min(22rem, 100%);
+  background: radial-gradient(
+    ellipse 45% 100% at 50% 100%,
+    color-mix(in srgb, var(--section-glow), var(--signal-orange) 3%),
+    color-mix(in srgb, var(--section-glow) 45%, transparent) 45%,
+    transparent 85%
+  );
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .section-fade { --section-glow: color-mix(in srgb, var(--signal-orange) 6%, transparent); }
+}
+:root[data-theme='dark'] .section-fade { --section-glow: color-mix(in srgb, var(--signal-orange) 6%, transparent); }
+
 .section-eyebrow {
   margin: 0 0 var(--space-3);
   max-width: none;
