@@ -43,7 +43,7 @@ function useOsDark(): boolean {
 }
 
 const THEME_ICON_CLASS =
-  'h-[1.125rem] w-[1.125rem] shrink-0 text-[1.125rem]'
+  'h-[1rem] w-[1rem] shrink-0 text-[1rem] md:h-[1.125rem] md:w-[1.125rem] md:text-[1.125rem]'
 
 function themeToggleIcon(mode: ThemeMode, effectiveTheme: ResolvedTheme): IconKey {
   if (mode === 'system') return 'monitor'

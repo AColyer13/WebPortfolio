@@ -532,13 +532,43 @@
     }
   }
 
-  /* Bar controls sit at the 44px touch minimum on every pointer type. */
+  /* Compact bar controls: 30px on phones, 38px from tablet up. An invisible
+     ::after keeps the tappable area at the 44px touch minimum. */
   .site-nav .btn {
-    min-height: 2.75rem;
+    position: relative;
+    min-height: 1.875rem;
+    height: 1.875rem;
+    padding-inline: var(--space-3);
+    font-size: 0.75rem;
+    border-radius: 6px;
+  }
+
+  .site-nav .btn::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 2.75rem);
+    height: 2.75rem;
+    transform: translate(-50%, -50%);
   }
 
   .site-nav .btn-icon {
-    width: 2.75rem;
+    width: 1.875rem;
+    padding: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .site-nav .btn {
+      min-height: 2.375rem;
+      height: 2.375rem;
+      padding-inline: var(--space-4);
+      font-size: 0.875rem;
+    }
+
+    .site-nav .btn-icon {
+      width: 2.375rem;
+      padding: 0;
+    }
   }
 
   .site-brand {
