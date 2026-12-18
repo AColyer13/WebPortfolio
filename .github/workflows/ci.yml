@@ -64,16 +64,22 @@ jobs:
 
       - name: Install Chrome + ChromeDriver for axe
         run: |
-          npx --yes browser-driver-manager@latest install chrome | tee /tmp/browser-install.log
-          sed -n -E 's/^(CHROME_TEST_PATH|CHROMEDRIVER_TEST_PATH)="(.*)"$/\1=\2/p' /tmp/browser-install.log >> "$GITHUB_ENV"
-          # Use the runner's installed Chrome with its supported Linux sandbox.
-          # Downloaded Chrome-for-Testing cannot use Ubuntu's AppArmor profile.
+          # Use the runner's installed Chrome with its supported Linux sandbox
+          # (downloaded Chrome-for-Testing cannot use Ubuntu's AppArmor profile),
+          # and the ChromeDriver the runner image ships to match it. A "latest"
+          # driver breaks whenever a run lands on an older image.
           chrome_path="$(command -v google-chrome)"
           chrome_major="$("$chrome_path" --version | grep -oE '[0-9]+' | head -1)"
-          driver_path="$(sed -n -E 's/^CHROMEDRIVER_TEST_PATH="(.*)"$/\1/p' /tmp/browser-install.log)"
+          driver_path="${CHROMEWEBDRIVER:-}/chromedriver"
+          if [ ! -x "$driver_path" ]; then
+            npx --yes browser-driver-manager@latest install chrome | tee /tmp/browser-install.log
+            driver_path="$(sed -n -E 's/^CHROMEDRIVER_TEST_PATH="(.*)"$/\1/p' /tmp/browser-install.log)"
+          fi
           driver_major="$("$driver_path" --version | grep -oE '[0-9]+' | head -1)"
+          echo "Chrome $chrome_major at $chrome_path; ChromeDriver $driver_major at $driver_path"
           test "$chrome_major" = "$driver_major"
           echo "CHROME_PATH=$chrome_path" >> "$GITHUB_ENV"
+          echo "CHROMEDRIVER_PATH=$driver_path" >> "$GITHUB_ENV"
 
       - name: Accessibility (axe, keyboard, responsive themes)
         run: node scripts/axe-preview.mjs
